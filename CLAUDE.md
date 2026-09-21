@@ -1,0 +1,12 @@
+# CST 620 Week 2 — Linear probe vs LoRA vs full fine-tuning on NEU-DET steel surface defects
+- Dataset root is in data_path.txt. Layout: train/images/<class>/ and validation/images/<class>/, 6 classes, 1800 JPGs at 200x200. Ignore the annotations folders.
+- Pool train and validation into one list, drop exact duplicates by MD5 (patches_101.jpg and patches_105.jpg are identical), then split stratified 70/15/15 with seed 42, ONCE, before any preprocessing. Save splits/train.csv, val.csv, test.csv. Training code never opens test.csv.
+- Normalize with image_mean and image_std from AutoImageProcessor for the checkpoint. Never compute statistics from the data.
+- Backbone: facebook/deit-tiny-patch16-224 via transformers (already cached), num_labels=6, ignore_mismatched_sizes=True. Resize 200 -> 224.
+- Three strategies: (0) linear probe, backbone frozen, only the classifier head trains; (1) full fine-tuning, all parameters trainable; (2) LoRA via peft with r=4, lora_alpha=8, target_modules=["query","value"], lora_dropout=0.1, bias="none", modules_to_save=["classifier"].
+- Full and LoRA run under matched conditions: same seed, epochs, batch size, learning rate, augmentation. The probe uses the same everything except AdamW lr 1e-2, because a head trained alone does not converge at 2e-4 in 5 epochs.
+- CPU only. 5 epochs, batch 32, AdamW lr 2e-4, RandomHorizontalFlip on train only.
+- Log per strategy: val accuracy per epoch, trainable parameter count, total parameter count, wall-clock training seconds, peak memory MB via psutil (peak_wset on Windows). run.py trains each strategy in its own subprocess so peak memory is per strategy. Write results/metrics.csv, print a comparison table, save results/val_curves.png. Save weights to weights/.
+- Test set is scored exactly once per strategy on clean images by a separate eval.py after training. eval.py then scores perturbed copies of the same test set, applied to the [0, 1] pixels before normalization: Gaussian noise sigma 0.05, 0.1, 0.2 and brightness reduced 25%, 50%, 75%. Report accuracy, drop in points, and relative degradation = drop / clean. Write results/robustness.csv and results/degradation_curves.png. Save the LoRA adapter alone with save_pretrained to weights/lora_adapter/.
+- Project layout: data.py, models.py, train.py, eval.py, run.py. Short commented functions.
+- Keep replies brief: no Insight sections, no long explanations. One compact table or a few lines per step.

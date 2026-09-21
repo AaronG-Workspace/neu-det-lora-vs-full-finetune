@@ -1,0 +1,7 @@
+# Local dataset location (contains a machine-specific path); see data_path.example.txt
+data_path.txt
+
+__pycache__/
+*.pyc
+.claude/
+.vscode/

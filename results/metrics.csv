@@ -1,0 +1,4 @@
+strategy,trainable_params,total_params,best_val_acc,final_val_acc,train_seconds,peak_mem_mb
+probe,1158,5525574,0.9963,0.9963,159.5,600.2
+full,5525574,5525574,1.0,0.9889,608.2,1566.6
+lora,38022,5563596,1.0,1.0,673.0,1406.2
